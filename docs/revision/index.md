@@ -32,6 +32,11 @@ Revision notes for each chapter. Tick off each learning outcome once you can ans
   Glycolysis, pyruvate oxidation, the Krebs cycle, oxidative phosphorylation and fermentation.
 
   </InfoCard>
+  <InfoCard title="Photosynthesis" tag="Chapter 6" icon="sun" color="green" link="/revision/chapter-06">
+
+  Pigments, the light dependent reaction, the Calvin cycle, photorespiration and C4 / CAM plants.
+
+  </InfoCard>
 </CardGrid>
 
 ::: tip How to use these notes

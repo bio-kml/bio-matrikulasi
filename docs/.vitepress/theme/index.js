@@ -57,6 +57,10 @@ import Molecule from './components/ui/Molecule.vue'
 import Reaction from './components/ui/Reaction.vue'
 import CellRespirationMap from './components/diagrams/CellRespirationMap.vue'
 import FermentationDiagram from './components/diagrams/FermentationDiagram.vue'
+import AbsorptionSpectrumDiagram from './components/diagrams/AbsorptionSpectrumDiagram.vue'
+import LightReactionDiagram from './components/diagrams/LightReactionDiagram.vue'
+import CalvinCycleDiagram from './components/diagrams/CalvinCycleDiagram.vue'
+import CarbonFixationDiagram from './components/diagrams/CarbonFixationDiagram.vue'
 import ATPDiagram from './components/diagrams/ATPDiagram.vue'
 import KrebsCycleDiagram from './components/diagrams/KrebsCycleDiagram.vue'
 import ETCDiagram from './components/diagrams/ETCDiagram.vue'
@@ -113,6 +117,7 @@ export default {
       SelectionCurvesDiagram, LakeZonesDiagram, EnergyPyramid, PopulationGrowthDiagram, RainforestLayers,
       ActivationEnergyDiagram, InducedFitDiagram, EnzymeFactorsDiagram, InhibitionDiagram,
       Molecule, Reaction, CellRespirationMap, FermentationDiagram, ATPDiagram, KrebsCycleDiagram, ETCDiagram,
+      AbsorptionSpectrumDiagram, LightReactionDiagram, CalvinCycleDiagram, CarbonFixationDiagram,
       GlycolysisLab, OrderChallenge, KrebsLab, NumberChallenge, DiscoveryLab, MatchDiagram
     }
     for (const [name, comp] of Object.entries(ui)) app.component(name, comp)
