@@ -12,10 +12,22 @@
         v-for="c in colors"
         :key="c.id"
         class="sh-swatch"
-        :class="`sh-swatch--${c.id}`"
-        :title="`Highlight (${c.label})`"
-        @click="createHighlight(c.id)"
+        :class="[`sh-swatch--${c.id}`, { 'is-current': popover.editId && popover.color === c.id }]"
+        :title="popover.editId ? `Change to ${c.label}` : `Highlight (${c.label})`"
+        :aria-label="popover.editId ? `Change to ${c.label}` : `Highlight (${c.label})`"
+        @click="popover.editId ? recolor(popover.editId, c.id) : createHighlight(c.id)"
       ></button>
+      <button
+        v-if="popover.editId"
+        class="sh-remove"
+        title="Remove this highlight"
+        @click="removeHighlight(popover.editId); hidePopover()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
+        Remove
+      </button>
     </div>
     </Transition>
 
@@ -56,7 +68,7 @@
       </header>
 
       <p v-if="!highlights.length" class="sh-board__empty">
-        Select any text on this page, then pick a color to add a numbered highlight here.
+        Select any text on this page, then pick a color to add a numbered highlight here. Click a highlight to change its color or remove it.
       </p>
 
       <ol v-else v-auto-animate="{ duration: 220 }" class="sh-board__list">
@@ -113,7 +125,7 @@ const colors = [
 
 const boardOpen = ref(false)
 const highlights = ref([])
-const popover = ref({ visible: false, top: 0, left: 0 })
+const popover = ref({ visible: false, top: 0, left: 0, editId: null, color: null })
 
 // The most recent selection captured on mouseup, held until a color is chosen.
 let pendingSelection = null
@@ -170,6 +182,54 @@ function buildIndex(root) {
 }
 
 // ---------- capturing a selection ----------
+// Words the notes already mark in highlighter (bold keywords, definitions).
+const PRE = 'strong, b, .ui-def__text'
+
+function showPopoverAt(rect, extra) {
+  const w = extra.editId ? 200 : 104
+  popover.value = {
+    visible: true,
+    top: Math.max(8, rect.top - 46),
+    left: Math.min(window.innerWidth - w - 8, Math.max(8, rect.left + rect.width / 2 - w / 2)),
+    editId: null,
+    color: null,
+    ...extra
+  }
+}
+
+// Index offset of the point the user clicked on, or -1.
+function offsetAtPoint(index, x, y) {
+  let node = null
+  let off = 0
+  if (document.caretPositionFromPoint) {
+    const pos = document.caretPositionFromPoint(x, y)
+    if (pos) { node = pos.offsetNode; off = pos.offset }
+  } else if (document.caretRangeFromPoint) {
+    const r = document.caretRangeFromPoint(x, y)
+    if (r) { node = r.startContainer; off = r.startOffset }
+  }
+  const hit = node && index.nodes.find((n) => n.node === node)
+  return hit ? hit.start + off : -1
+}
+
+// A plain click on one of the student's own highlights opens the edit bar.
+function onClick(e) {
+  const root = contentRoot()
+  if (!root || !root.contains(e.target) || e.target.closest('a, button, input, [role="tab"]')) return false
+  const index = buildIndex(root)
+  const at = offsetAtPoint(index, e.clientX, e.clientY)
+  if (at === -1) return false
+  for (const h of highlights.value) {
+    const start = locate(index.text, h)
+    if (start === -1 || at < start || at > start + h.quote.length) continue
+    const ranges = rangesFor(index, start, start + h.quote.length)
+    const rect = ranges.map((r) => r.getBoundingClientRect()).find((r) => r.width && e.clientY >= r.top - 4 && e.clientY <= r.bottom + 4) || ranges[0].getBoundingClientRect()
+    showPopoverAt({ top: rect.top, left: e.clientX, width: 0 }, { editId: h.id, color: h.color })
+    return true
+  }
+  return false
+}
+
 function onMouseUp(e) {
   if (!enabled.value) return
   // Ignore clicks inside our own UI
@@ -177,7 +237,7 @@ function onMouseUp(e) {
 
   const sel = window.getSelection()
   if (!sel || sel.isCollapsed || sel.toString().trim().length < 2) {
-    hidePopover()
+    if (!onClick(e)) hidePopover()
     return
   }
   const range = sel.getRangeAt(0)
@@ -191,6 +251,7 @@ function onMouseUp(e) {
   const { nodes, text } = buildIndex(root)
   let start = -1
   let end = -1
+  let allPre = true
   for (const { node, start: off } of nodes) {
     if (!range.intersectsNode(node)) continue
     const s = node === range.startContainer ? range.startOffset : 0
@@ -198,8 +259,10 @@ function onMouseUp(e) {
     if (t <= s) continue
     if (start === -1) start = off + s
     end = off + t
+    if (node.data.slice(s, t).trim() && !node.parentElement.closest(PRE)) allPre = false
   }
-  if (start === -1 || end <= start || !text.slice(start, end).trim()) {
+  // Nothing to highlight, or only words the notes already highlight.
+  if (start === -1 || end <= start || !text.slice(start, end).trim() || allPre) {
     hidePopover()
     return
   }
@@ -209,19 +272,21 @@ function onMouseUp(e) {
     prefix: text.slice(Math.max(0, start - 32), start),
     suffix: text.slice(end, end + 32)
   }
-
-  const rect = range.getBoundingClientRect()
-  const w = 104
-  popover.value = {
-    visible: true,
-    top: Math.max(8, rect.top - 46),
-    left: Math.min(window.innerWidth - w - 8, Math.max(8, rect.left + rect.width / 2 - w / 2))
-  }
+  showPopoverAt(range.getBoundingClientRect(), {})
 }
 
 function hidePopover() {
   popover.value.visible = false
+  popover.value.editId = null
   pendingSelection = null
+}
+
+function recolor(id, color) {
+  const h = highlights.value.find((x) => x.id === id)
+  if (h) h.color = color
+  save()
+  paint()
+  hidePopover()
 }
 
 // ---------- creating / restoring highlights ----------
@@ -417,6 +482,23 @@ watch(enabled, (on) => {
   transition: transform 0.15s ease;
 }
 .sh-swatch:hover { transform: scale(1.15); }
+.sh-swatch.is-current { box-shadow: 0 0 0 2px var(--vp-c-text-1); }
+.sh-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding: 0 10px;
+  border: 2px solid var(--vp-c-text-1);
+  border-radius: 999px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sh-remove svg { width: 13px; height: 13px; }
+.sh-remove:hover { color: var(--vp-c-danger-1, #e11d48); border-color: currentColor; }
 .sh-swatch:active { transform: scale(0.92); }
 
 .sh-pop-enter-active,
