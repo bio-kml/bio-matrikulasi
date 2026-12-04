@@ -98,8 +98,12 @@ function checkDesktop() {
   isDesktop.value = wideEnough && finePointer
 }
 
+// Highlights need the CSS Custom Highlight API (all current browsers).
+// Checked after mount so the server render and hydration agree.
+const supported = ref(false)
+
 // Opt-in per page via frontmatter `highlighter: true`, and only on desktop.
-const enabled = computed(() => frontmatter.value.highlighter === true && isDesktop.value)
+const enabled = computed(() => frontmatter.value.highlighter === true && isDesktop.value && supported.value)
 
 const colors = [
   { id: 'yellow', label: 'Yellow' },
@@ -142,18 +146,37 @@ function contentRoot() {
   return document.querySelector('.vp-doc') || document.querySelector('main')
 }
 
+// Highlights are painted with the CSS Custom Highlight API: the page DOM is never
+// modified, so Vue components (tabs, quizzes, diagrams) can re-render freely without
+// wiping highlights or getting confused by injected <mark> elements.
+
+// Text inside these is not part of the highlightable text (it changes as diagrams
+// animate, or is hidden duplicate text such as KaTeX's MathML).
+const SKIP = 'svg, button, script, style, textarea, input, .katex-mathml, .study-highlighter, .dg'
+
+// A flat index of the highlightable text nodes, with their offset in the joined text.
+function buildIndex(root) {
+  const nodes = []
+  let text = ''
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.parentElement && n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
+  })
+  let n
+  while ((n = walker.nextNode())) {
+    nodes.push({ node: n, start: text.length })
+    text += n.data
+  }
+  return { nodes, text }
+}
+
 // ---------- capturing a selection ----------
 function onMouseUp(e) {
   if (!enabled.value) return
-  // Ignore selections that start inside our own UI
+  // Ignore clicks inside our own UI
   if (e.target.closest && e.target.closest('.study-highlighter')) return
 
   const sel = window.getSelection()
-  if (!sel || sel.isCollapsed) {
-    hidePopover()
-    return
-  }
-  if (sel.toString().trim().length < 2) {
+  if (!sel || sel.isCollapsed || sel.toString().trim().length < 2) {
     hidePopover()
     return
   }
@@ -164,30 +187,35 @@ function onMouseUp(e) {
     return
   }
 
-  // Anchor everything to root.textContent so the stored quote is guaranteed to be
-  // a substring of it. (sel.toString() inserts newlines between block elements that
-  // textContent does not, which previously broke re-location across line breaks.)
-  const fullText = root.textContent
-  const start = charOffsetOf(root, range.startContainer, range.startOffset)
-  const end = charOffsetOf(root, range.endContainer, range.endOffset)
-  if (end <= start) {
+  // Map the selection onto the text index.
+  const { nodes, text } = buildIndex(root)
+  let start = -1
+  let end = -1
+  for (const { node, start: off } of nodes) {
+    if (!range.intersectsNode(node)) continue
+    const s = node === range.startContainer ? range.startOffset : 0
+    const t = node === range.endContainer ? range.endOffset : node.data.length
+    if (t <= s) continue
+    if (start === -1) start = off + s
+    end = off + t
+  }
+  if (start === -1 || end <= start || !text.slice(start, end).trim()) {
     hidePopover()
     return
   }
-  const quote = fullText.slice(start, end)
   pendingSelection = {
-    quote,
+    quote: text.slice(start, end),
     start,
-    end,
-    prefix: fullText.slice(Math.max(0, start - 24), start),
-    suffix: fullText.slice(end, end + 24)
+    prefix: text.slice(Math.max(0, start - 32), start),
+    suffix: text.slice(end, end + 32)
   }
 
   const rect = range.getBoundingClientRect()
+  const w = 104
   popover.value = {
     visible: true,
-    top: rect.top + window.scrollY - 44,
-    left: rect.left + window.scrollX + rect.width / 2 - 48
+    top: Math.max(8, rect.top - 46),
+    left: Math.min(window.innerWidth - w - 8, Math.max(8, rect.left + rect.width / 2 - w / 2))
   }
 }
 
@@ -196,196 +224,140 @@ function hidePopover() {
   pendingSelection = null
 }
 
-// Character offset of a (node, offset) pair relative to root's textContent.
-function charOffsetOf(root, node, offset) {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null)
-  let count = 0
-  let current
-  while ((current = walker.nextNode())) {
-    if (current === node) return count + offset
-    count += current.textContent.length
-  }
-  return count
-}
-
 // ---------- creating / restoring highlights ----------
 // Highlights are kept sorted by their position in the page (`start` offset),
 // so their displayed number always reflects top-to-bottom document order.
-// Inserting a highlight between two others renumbers everything below it.
 function sortByPosition() {
   highlights.value.sort((a, b) => a.start - b.start)
 }
 
 function createHighlight(color) {
   if (!pendingSelection) return
-  const h = {
+  highlights.value.push({
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     color,
     quote: pendingSelection.quote,
-    // Board display text: collapse runs of whitespace so block boundaries read
-    // as single spaces rather than being glued together.
     label: pendingSelection.quote.replace(/\s+/g, ' ').trim(),
     start: pendingSelection.start,
     prefix: pendingSelection.prefix,
     suffix: pendingSelection.suffix
-  }
-  highlights.value.push(h)
+  })
   sortByPosition()
   save()
   hidePopover()
   window.getSelection()?.removeAllRanges()
-  nextTick(() => applyHighlight(h))
+  paint()
 }
 
 function removeHighlight(id) {
   highlights.value = highlights.value.filter((h) => h.id !== id)
   save()
-  unwrap(id)
+  paint()
 }
 
 function clearAll() {
-  highlights.value.forEach((h) => unwrap(h.id))
   highlights.value = []
   save()
+  paint()
 }
 
-// Find the text in the live DOM and wrap it in <mark>s.
-function applyHighlight(h) {
-  const root = contentRoot()
-  if (!root) return
-  if (root.querySelector(`mark[data-sh-id="${h.id}"]`)) return // already applied
-
-  const range = locate(root, h)
-  if (!range) return
-
-  // Wrap each text node the range covers in its own <mark>. This works even when
-  // the selection spans several block elements (e.g. a paragraph plus list items),
-  // which range.surroundContents() cannot handle.
-  const textNodes = textNodesInRange(root, range)
-  for (const { node, start, end } of textNodes) {
-    wrapTextNodePart(node, start, end, h)
-  }
-}
-
-// Collect every text node touched by the range, with the start/end offset to
-// highlight within each one.
-function textNodesInRange(root, range) {
-  const result = []
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null)
-  let node
-  while ((node = walker.nextNode())) {
-    if (!range.intersectsNode(node)) continue
-    const len = node.textContent.length
-    let start = 0
-    let end = len
-    if (node === range.startContainer) start = range.startOffset
-    if (node === range.endContainer) end = range.endOffset
-    if (start >= end) continue
-    result.push({ node, start, end })
-  }
-  return result
-}
-
-// Wrap the [start, end) slice of a single text node in a <mark>.
-function wrapTextNodePart(node, start, end, h) {
-  let target = node
-  if (start > 0) target = target.splitText(start)
-  // After the first split, the highlighted slice is at offset 0 of `target`.
-  if (end - start < target.textContent.length) target.splitText(end - start)
-
-  const mark = document.createElement('mark')
-  mark.className = `sh-mark sh-mark--${h.color}`
-  mark.dataset.shId = h.id
-  target.parentNode.insertBefore(mark, target)
-  mark.appendChild(target)
-}
-
-// Re-locate a stored highlight's text range using the saved offset + context.
-function locate(root, h) {
-  const fullText = root.textContent
-  let idx = -1
-
-  // Try exact spot first (prefix + quote), then fall back to plain quote search.
-  const withCtx = h.prefix + h.quote
-  const ctxAt = fullText.indexOf(withCtx, Math.max(0, h.start - 48))
-  if (ctxAt !== -1) {
-    idx = ctxAt + h.prefix.length
-  } else {
-    idx = fullText.indexOf(h.quote, Math.max(0, h.start - 48))
-    if (idx === -1) idx = fullText.indexOf(h.quote)
-  }
-  if (idx === -1) return null
-
-  return rangeFromOffsets(root, idx, idx + h.quote.length)
-}
-
-function rangeFromOffsets(root, startOff, endOff) {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null)
-  let count = 0
-  let startNode = null, startNodeOffset = 0
-  let endNode = null, endNodeOffset = 0
-  let node
-
-  while ((node = walker.nextNode())) {
-    const len = node.textContent.length
-    if (!startNode && count + len > startOff) {
-      startNode = node
-      startNodeOffset = startOff - count
+// Find where a stored highlight is now: try the quote with its surrounding text
+// first, closest to where it was, so short or repeated words land in the right spot.
+function locate(text, h) {
+  const near = (needle) => {
+    let best = -1
+    let i = text.indexOf(needle)
+    while (i !== -1) {
+      if (best === -1 || Math.abs(i - h.start) < Math.abs(best - h.start)) best = i
+      i = text.indexOf(needle, i + 1)
     }
-    if (startNode && count + len >= endOff) {
-      endNode = node
-      endNodeOffset = endOff - count
-      break
-    }
-    count += len
+    return best
   }
-  if (!startNode || !endNode) return null
-
-  const range = document.createRange()
-  range.setStart(startNode, startNodeOffset)
-  range.setEnd(endNode, endNodeOffset)
-  return range
+  const pre = h.prefix || ''
+  const suf = h.suffix || ''
+  let i = near(pre + h.quote + suf)
+  if (i !== -1) return i + pre.length
+  i = near(pre.slice(-12) + h.quote)
+  if (i !== -1) return i + pre.slice(-12).length
+  i = near(h.quote + suf.slice(0, 12))
+  if (i !== -1) return i
+  if (h.quote.trim().length >= 12) return near(h.quote)
+  return -1
 }
 
-function unwrap(id) {
-  const root = contentRoot()
-  if (!root) return
-  // A highlight may have produced several <mark>s (spanning multiple elements).
-  const marks = root.querySelectorAll(`mark[data-sh-id="${id}"]`)
-  const parents = new Set()
-  marks.forEach((mark) => {
-    const parent = mark.parentNode
-    while (mark.firstChild) parent.insertBefore(mark.firstChild, mark)
-    parent.removeChild(mark)
-    parents.add(parent)
-  })
-  parents.forEach((p) => p.normalize())
+// Ranges (one per text node) covering [from, to) of the index text.
+function rangesFor(index, from, to) {
+  const out = []
+  for (const { node, start } of index.nodes) {
+    const end = start + node.data.length
+    if (end <= from) continue
+    if (start >= to) break
+    const r = document.createRange()
+    r.setStart(node, Math.max(0, from - start))
+    r.setEnd(node, Math.min(node.data.length, to - start))
+    out.push(r)
+  }
+  return out
 }
 
-function applyAll() {
-  highlights.value.forEach(applyHighlight)
+// Recompute every highlight's ranges and hand them to the browser to paint.
+function paint() {
+  if (!supported.value) return
+  const root = enabled.value && contentRoot()
+  const byColor = { yellow: [], green: [], pink: [] }
+  if (root && highlights.value.length) {
+    const index = buildIndex(root)
+    for (const h of highlights.value) {
+      const at = locate(index.text, h)
+      if (at === -1) continue
+      ;(byColor[h.color] || byColor.yellow).push(...rangesFor(index, at, at + h.quote.length))
+    }
+  }
+  for (const c of colors) CSS.highlights.set(`sh-${c.id}`, new Highlight(...byColor[c.id]))
+}
+
+// Re-paint (debounced) whenever the page content changes, e.g. switching a tab or
+// opening an accordion, so highlights follow the text as it appears and disappears.
+let observer = null
+let paintTimer = null
+function schedulePaint() {
+  clearTimeout(paintTimer)
+  paintTimer = setTimeout(paint, 80)
+}
+function observe() {
+  observer?.disconnect()
+  const target = document.querySelector('#VPContent') || document.body
+  observer = new MutationObserver(schedulePaint)
+  observer.observe(target, { childList: true, subtree: true, characterData: true })
 }
 
 function jumpTo(h) {
   const root = contentRoot()
-  const mark = root?.querySelector(`mark[data-sh-id="${h.id}"]`)
-  if (!mark) return
-  mark.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  if (!root) return
+  const index = buildIndex(root)
+  const at = locate(index.text, h)
+  if (at === -1) return
+  const [r] = rangesFor(index, at, at + h.quote.length)
+  if (!r) return
+  const rect = r.getBoundingClientRect()
+  window.scrollTo({ top: window.scrollY + rect.top - window.innerHeight / 2, behavior: 'smooth' })
 }
 
 // ---------- lifecycle ----------
 function init() {
   if (!enabled.value) return
   load()
-  // Wait for the markdown content to render before wrapping.
-  nextTick(() => setTimeout(applyAll, 0))
+  // Wait for the markdown content to render before painting.
+  nextTick(() => setTimeout(paint, 0))
 }
 
 onMounted(() => {
+  supported.value = typeof CSS !== 'undefined' && 'highlights' in CSS && typeof Highlight !== 'undefined'
   checkDesktop()
   window.addEventListener('resize', checkDesktop)
   document.addEventListener('mouseup', onMouseUp)
   document.addEventListener('scroll', hidePopover, true)
+  observe()
   init()
 })
 
@@ -393,6 +365,9 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', checkDesktop)
   document.removeEventListener('mouseup', onMouseUp)
   document.removeEventListener('scroll', hidePopover, true)
+  observer?.disconnect()
+  clearTimeout(paintTimer)
+  if (supported.value) for (const c of colors) CSS.highlights.delete(`sh-${c.id}`)
 })
 
 // Re-initialise on client-side navigation between pages.
@@ -400,19 +375,19 @@ watch(() => route.path, () => {
   highlights.value = []
   boardOpen.value = false
   hidePopover()
+  paint()
   init()
 })
 
-// React to crossing the desktop/mobile threshold (e.g. resizing or rotating):
-// apply highlights when entering desktop, and tidy up when leaving it.
+// React to crossing the desktop/mobile threshold (e.g. resizing or rotating).
 watch(enabled, (on) => {
   if (on) {
     init()
   } else {
-    highlights.value.forEach((h) => unwrap(h.id))
     highlights.value = []
     boardOpen.value = false
     hidePopover()
+    paint()
   }
 })
 </script>
@@ -424,7 +399,7 @@ watch(enabled, (on) => {
 
 /* ---- color picker popover ---- */
 .sh-popover {
-  position: absolute;
+  position: fixed;
   z-index: 60;
   display: flex;
   gap: 6px;
@@ -650,17 +625,12 @@ watch(enabled, (on) => {
 }
 </style>
 
-<!-- Marks live inside .vp-doc, so they can't be scoped to this component. -->
+<!-- Painted by the CSS Custom Highlight API, so these are global. -->
 <style>
-.sh-mark {
-  border-radius: 2px;
-  padding: 0 1px;
-  color: inherit;
-}
-.sh-mark--yellow { background: #ffe680; }
-.sh-mark--green { background: #aef0b6; }
-.sh-mark--pink { background: #ffb3d9; }
-.dark .sh-mark--yellow { background: #b8961f; }
-.dark .sh-mark--green { background: #2f7d3a; }
-.dark .sh-mark--pink { background: #a83d75; }
+::highlight(sh-yellow) { background-color: #ffe680; color: inherit; }
+::highlight(sh-green) { background-color: #aef0b6; color: inherit; }
+::highlight(sh-pink) { background-color: #ffb3d9; color: inherit; }
+.dark ::highlight(sh-yellow) { background-color: #8a6f12; color: #fff; }
+.dark ::highlight(sh-green) { background-color: #2f7d3a; color: #fff; }
+.dark ::highlight(sh-pink) { background-color: #a83d75; color: #fff; }
 </style>
