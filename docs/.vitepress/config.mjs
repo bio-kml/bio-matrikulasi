@@ -31,6 +31,7 @@ export default defineConfig({
           { text: 'Chapter 4: Biocatalysis', link: '/revision/chapter-04' },
           { text: 'Chapter 5: Cellular Respiration', link: '/revision/chapter-05' },
           { text: 'Chapter 6: Photosynthesis', link: '/revision/chapter-06' },
+          { text: 'Chapter 7: Gaseous Exchange', link: '/revision/chapter-07' },
         ],
         activeMatch: '^/revision/'
       },
@@ -57,6 +58,7 @@ export default defineConfig({
             { text: 'Chapter 4: Biocatalysis', link: '/revision/chapter-04' },
             { text: 'Chapter 5: Cellular Respiration', link: '/revision/chapter-05' },
             { text: 'Chapter 6: Photosynthesis', link: '/revision/chapter-06' },
+            { text: 'Chapter 7: Gaseous Exchange', link: '/revision/chapter-07' },
           ]
         }
       ],

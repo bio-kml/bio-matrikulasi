@@ -37,6 +37,11 @@ Revision notes for each chapter. Tick off each learning outcome once you can ans
   Pigments, the light dependent reaction, the Calvin cycle, photorespiration and C4 / CAM plants.
 
   </InfoCard>
+  <InfoCard title="Gaseous Exchange" tag="Chapter 7" icon="heart-pulse" color="red" link="/revision/chapter-07">
+
+  Haemoglobin, CO₂ transport, the oxygen dissociation curve, chemoreceptors and stomata.
+
+  </InfoCard>
 </CardGrid>
 
 ::: tip How to use these notes
