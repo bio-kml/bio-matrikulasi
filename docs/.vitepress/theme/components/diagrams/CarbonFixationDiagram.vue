@@ -1,5 +1,5 @@
 <template>
-  <DiagramFrame title="C3, C4 and CAM carbon fixation" :caption="caption">
+  <DiagramFrame title="C₃, C₄ and CAM carbon fixation" :caption="caption">
     <template #controls>
       <button v-for="(m, k) in modes" :key="k" class="dg-btn" :class="{ 'is-on': mode === k }" :aria-pressed="mode === k" @click="mode = k">{{ m.label }}</button>
       <template v-if="mode === 'c3'">
@@ -49,7 +49,7 @@ const mode = ref('c4')
 const hot = ref(false)
 const vis = (list) => (list || []).filter((x) => !x.hot || hot.value)
 
-// C4 and CAM use the same route (PEP → oxaloacetate → malate → CO₂ + pyruvate → PEP);
+// C₄ and CAM use the same route (PEP → oxaloacetate → malate → CO₂ + pyruvate → PEP);
 // only where (two cells) or when (night / day) the two fixations happen differs.
 function route(o) {
   return {
@@ -80,9 +80,9 @@ function route(o) {
 
 const modes = {
   c3: {
-    label: 'C3',
-    aria: 'C3: carbon dioxide fixed directly by rubisco in the Calvin cycle in mesophyll cells',
-    regions: [{ x: 10, y: 30, w: 740, h: 335, label: 'Mesophyll cell (C3 plant)', cls: 'is-meso' }],
+    label: 'C₃',
+    aria: 'C₃: carbon dioxide fixed directly by rubisco in the Calvin cycle in mesophyll cells',
+    regions: [{ x: 10, y: 30, w: 740, h: 335, label: 'Mesophyll cell (C₃ plant)', cls: 'is-meso' }],
     nodes: [
       { x: 80, y: 150, w: 90, t: 'CO₂', s: 'from air', hotS: 'low' },
       { x: 470, y: 150, w: 90, t: 'G3P', s: '(3C)' },
@@ -103,8 +103,8 @@ const modes = {
     ]
   },
   c4: {
-    label: 'C4 (space)',
-    aria: 'C4: PEP carboxylase fixes CO2 in mesophyll cells into oxaloacetate and malate; malate moves to bundle-sheath cells and releases CO2 to the Calvin cycle',
+    label: 'C₄ (space)',
+    aria: 'C₄: PEP carboxylase fixes CO2 in mesophyll cells into oxaloacetate and malate; malate moves to bundle-sheath cells and releases CO2 to the Calvin cycle',
     ...route({
       regions: [
         { x: 10, y: 30, w: 360, h: 335, label: 'Mesophyll cell', cls: 'is-meso' },
@@ -131,10 +131,10 @@ const caption = computed(() => {
   if (mode.value === 'c3') {
     return hot.value
       ? 'On a <b>hot, dry day</b> stomata close to save water, so CO₂ falls and O₂ builds up. <b>Rubisco binds O₂</b> instead of CO₂: <b>photorespiration</b>. RuBP gives <b>phosphoglycolate (2C)</b> and only one 3-phosphoglycerate; phosphoglycolate is broken down, releasing CO₂ with <b>no ATP made</b>, so photosynthetic products decrease.'
-      : '<b>C3 plants</b> (rice, wheat, potato, soybean) fix CO₂ straight into the Calvin cycle with <b>rubisco</b>, in mesophyll cells. The first product is <b>3-phosphoglycerate (3C)</b>. Try <b>Hot, dry day</b>.'
+      : '<b>C₃ plants</b> (rice, wheat, potato, soybean) fix CO₂ straight into the Calvin cycle with <b>rubisco</b>, in mesophyll cells. The first product is <b>3-phosphoglycerate (3C)</b>. Try <b>Hot, dry day</b>.'
   }
   if (mode.value === 'c4') {
-    return '<b>C4 plants</b> (corn, sugarcane) separate the two fixations in <b>space</b>. In <b>mesophyll cells</b>, <b>PEP carboxylase</b> fixes CO₂ onto PEP, giving <b>oxaloacetate (4C)</b>, reduced to <b>malate</b> by NADPH. Malate moves through plasmodesmata to <b>bundle-sheath cells</b>, where it loses CO₂ to the <b>Calvin cycle</b>. Pyruvate returns and is turned back into PEP using ATP.'
+    return '<b>C₄ plants</b> (corn, sugarcane) separate the two fixations in <b>space</b>. In <b>mesophyll cells</b>, <b>PEP carboxylase</b> fixes CO₂ onto PEP, giving <b>oxaloacetate (4C)</b>, reduced to <b>malate</b> by NADPH. Malate moves through plasmodesmata to <b>bundle-sheath cells</b>, where it loses CO₂ to the <b>Calvin cycle</b>. Pyruvate returns and is turned back into PEP using ATP.'
   }
   return '<b>CAM plants</b> (cactus, pineapple) separate the two fixations in <b>time</b>, both in the <b>same mesophyll cell</b>. <b>At night</b> stomata open and PEP carboxylase fixes CO₂ into oxaloacetate, then <b>malate</b>, stored in the <b>vacuole</b>. <b>By day</b> stomata close to save water, and malate releases CO₂ to the <b>Calvin cycle</b>.'
 })

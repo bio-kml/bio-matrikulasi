@@ -1,5 +1,5 @@
 ---
-description: "Light-dependent reactions, the Calvin cycle, photorespiration and C4 / CAM carbon fixation."
+description: "Light-dependent reactions, the Calvin cycle, photorespiration and C₄ / CAM carbon fixation."
 icon: sun
 color: green
 title: "Chapter 6: Photosynthesis"
@@ -11,7 +11,7 @@ highlighter: true
 
 Revision notes. Tick off each learning outcome once you can answer it without looking.
 
-<Badge type="green" text="6.1 Overview" /> <Badge type="olive" text="6.2 Pigments" /> <Badge type="teal" text="6.3 Light-dependent reaction" /> <Badge type="blue" text="6.4 Calvin cycle" /> <Badge type="yellow" text="6.5 C4 and CAM" />
+<Badge type="green" text="6.1 Overview" /> <Badge type="olive" text="6.2 Pigments" /> <Badge type="teal" text="6.3 Light-dependent reaction" /> <Badge type="blue" text="6.4 Calvin cycle" /> <Badge type="yellow" text="6.5 C₄ and CAM" />
 
 ::: tip Chapter 5 in reverse
 Photosynthesis is a lot like respiration run backwards. Respiration **breaks down** glucose and releases energy; photosynthesis **builds** glucose using light energy. You will meet old friends from Chapter 5 here: an electron transport chain, **chemiosmosis**, **ATP synthase**, G3P and 1,3-bisphosphoglycerate.
@@ -333,7 +333,7 @@ The Calvin cycle needs **more ATP than NADPH**: to make 1 glucose it needs **18 
 - The Calvin cycle is an **anabolic** process: it synthesises carbohydrates from smaller molecules, using **ATP and NADPH** from the light dependent reaction.
 - Carbon enters as **CO₂** and leaves as **sugar**.
 - It occurs in the **stroma** of the chloroplast.
-- Also known as the **C3 pathway**, because the first product after carbon fixation is a 3C molecule, **3-phosphoglycerate**.
+- Also known as the **C₃ pathway**, because the first product after carbon fixation is a 3C molecule, **3-phosphoglycerate**.
 
 | The Calvin cycle needs | Why |
 |---|---|
@@ -404,7 +404,7 @@ Melvin Calvin worked out the cycle by feeding green algae CO₂ made with radioa
 
 <Quiz question="Which enzyme catalyses the fixation of CO₂ onto RuBP?" :options="['PEP carboxylase', 'NADP⁺ reductase', 'Rubisco', 'ATP synthase']" :answer="2" explain="RuBP carboxylase-oxygenase (rubisco) catalyses carbon fixation in the Calvin cycle." />
 
-<Quiz question="What is the first product formed after carbon fixation in the Calvin cycle?" :options="['G3P', '3-phosphoglycerate (3C)', 'Oxaloacetate (4C)', 'Glucose']" :answer="1" explain="The unstable 6C intermediate splits into two 3-phosphoglycerate (3C); this is why the Calvin cycle is called the C3 pathway." />
+<Quiz question="What is the first product formed after carbon fixation in the Calvin cycle?" :options="['G3P', '3-phosphoglycerate (3C)', 'Oxaloacetate (4C)', 'Glucose']" :answer="1" explain="The unstable 6C intermediate splits into two 3-phosphoglycerate (3C); this is why the Calvin cycle is called the C₃ pathway." />
 
 <Quiz question="In the reduction phase, NADPH acts as" :options="['an energy source to phosphorylate', 'a reducing agent', 'a CO₂ acceptor', 'an electron acceptor']" :answer="1" explain="ATP phosphorylates; NADPH is the reducing agent that reduces 1,3-bisphosphoglycerate to G3P." />
 
@@ -415,39 +415,39 @@ Melvin Calvin worked out the cycle by feeding green algae CO₂ made with radioa
 </Topic>
 <Topic color="yellow">
 
-## 6.5 Alternative Mechanisms of Carbon Fixation: C4 and CAM
+## 6.5 Alternative Mechanisms of Carbon Fixation: C₄ and CAM
 
 <Checklist title="Learning outcomes">
 
 - (a) Explain photorespiration. <Badge text="C3" />
-- (b) State the alternative mechanisms of carbon fixation (C4 and Crassulacean Acid Metabolism (CAM) pathways). <Badge text="C1" />
-- (c) Explain carbon fixation in C3, C4 and CAM plants. <Badge text="C3" />
+- (b) State the alternative mechanisms of carbon fixation (C₄ and Crassulacean Acid Metabolism (CAM) pathways). <Badge text="C1" />
+- (c) Explain carbon fixation in C₃, C₄ and CAM plants. <Badge text="C3" />
 
 </Checklist>
 
 <PriorKnowledge :items="[
   { term: 'Stomata and transpiration', note: 'Stomata let <b>CO₂ in</b>, but water vapour escapes through them too (<b>transpiration</b>). Closing them saves water but stops CO₂ entering.' },
   { term: 'Enzyme affinity (Chapter 4)', note: 'Affinity is how strongly an enzyme binds its substrate. Two substrates can <b>compete</b> for the same active site.' },
-  { term: 'Krebs cycle molecules (Chapter 5)', note: '<b>Oxaloacetate (4C)</b> and <b>malate (4C)</b> are from the Krebs cycle, and <b>PEP</b> (phosphoenolpyruvate) and <b>pyruvate</b> from glycolysis. C4 and CAM plants reuse them.' },
+  { term: 'Krebs cycle molecules (Chapter 5)', note: '<b>Oxaloacetate (4C)</b> and <b>malate (4C)</b> are from the Krebs cycle, and <b>PEP</b> (phosphoenolpyruvate) and <b>pyruvate</b> from glycolysis. C₄ and CAM plants reuse them.' },
   { term: 'Decarboxylation (Chapter 5)', note: 'Removal of CO₂ from a molecule, as in pyruvate → acetyl CoA.' },
   { term: 'Plasmodesmata', note: 'Channels through plant cell walls that connect the cytoplasm of neighbouring cells.' }
 ]" />
 
-### Carbon fixation in C3 plants
+### Carbon fixation in C₃ plants
 
-- C3 plants use the **Calvin cycle** alone to fix CO₂ and make sugar.
-- They are called C3 plants because the first organic product of carbon fixation is a **3C** compound, **3-phosphoglycerate**.
+- C₃ plants use the **Calvin cycle** alone to fix CO₂ and make sugar.
+- They are called C₃ plants because the first organic product of carbon fixation is a **3C** compound, **3-phosphoglycerate**.
 - Examples: **rice, wheat, potato, soybean**.
 
-<Figure src="/images/ch6/c3-crops.jpg" caption="C3 plants: wheat, soybeans, potato and rice." />
+<Figure src="/images/ch6/c3-crops.jpg" caption="C₃ plants: wheat, soybeans, potato and rice." />
 
-**The problem:** on a hot, dry day C3 plants tend to undergo **photorespiration**, which decreases the photosynthetic products.
+**The problem:** on a hot, dry day C₃ plants tend to undergo **photorespiration**, which decreases the photosynthetic products.
 
 ### Photorespiration
 
 <Definition term="Photorespiration">a metabolic pathway that occurs in the presence of light (<i>photo</i>), consumes O₂ while producing CO₂ (<i>respiration</i>), but uses ATP and produces less sugar.</Definition>
 
-<Flow :steps="['Hot, dry day: C3 plant closes its stomata to conserve water', 'CO₂ cannot enter, so CO₂ falls in the mesophyll; O₂ (from photolysis) builds up', 'Rubisco fixes RuBP with O₂ instead of CO₂', 'Forms phosphoglycolate (2C) + 3-phosphoglycerate (3C)', 'Phosphoglycolate is converted to CO₂ with no net ATP produced', 'Less G3P: photosynthetic products decrease']" />
+<Flow :steps="['Hot, dry day: C₃ plant closes its stomata to conserve water', 'CO₂ cannot enter, so CO₂ falls in the mesophyll; O₂ (from photolysis) builds up', 'Rubisco fixes RuBP with O₂ instead of CO₂', 'Forms phosphoglycolate (2C) + 3-phosphoglycerate (3C)', 'Phosphoglycolate is converted to CO₂ with no net ATP produced', 'Less G3P: photosynthetic products decrease']" />
 
 | | Normal Calvin cycle | Photorespiration |
 |---|---|---|
@@ -461,12 +461,23 @@ Melvin Calvin worked out the cycle by feeding green algae CO₂ made with radioa
 Write "photosynthetic product **decreases**" (✔). "Photosynthetic product reduced to half" (✘) is not accepted.
 :::
 
+::: info Extra info: what photorespiration does to the C₃ Calvin cycle
+This goes beyond the syllabus, to help you picture it.
+
+- **Fixation goes wrong.** Each time rubisco grabs **O₂** instead of CO₂, one RuBP (5C) becomes only **one** 3-phosphoglycerate (3C) plus **one phosphoglycolate (2C)**, instead of **two** 3-phosphoglycerate.
+- **Carbon leaks out.** Phosphoglycolate cannot be used by the Calvin cycle. It leaves the chloroplast and is broken down (in the peroxisome and mitochondrion), releasing **CO₂**: carbon the plant had already fixed is lost again.
+- **Energy is wasted.** Recovering part of that carbon uses **ATP**, and no ATP or sugar is made in return.
+- **The cycle slows.** Fewer 3-phosphoglycerate means less **G3P**, so less G3P can leave as sugar and less is left to **regenerate RuBP**. Photosynthetic products decrease.
+
+<Flow :steps="['RuBP + O₂ (rubisco as oxygenase)', '1 × 3-phosphoglycerate + 1 × phosphoglycolate (2C)', 'Phosphoglycolate leaves the Calvin cycle', 'Broken down: CO₂ released, ATP used', 'Less G3P and less RuBP regenerated']" />
+:::
+
 <CarbonFixationDiagram />
 
 ### Two ways to avoid photorespiration
 
 <CardGrid>
-  <InfoCard title="C4 pathway + Calvin cycle" tag="C4 plants" icon="leaf" color="green">
+  <InfoCard title="C₄ pathway + Calvin cycle" tag="C₄ plants" icon="leaf" color="green">
 
   Corn, sugarcane. The two fixations are separated in **space** (two cell types).
 
@@ -478,14 +489,14 @@ Write "photosynthetic product **decreases**" (✔). "Photosynthetic product redu
   </InfoCard>
 </CardGrid>
 
-### C4 plants (C4 pathway and Calvin cycle)
+### C₄ plants (C₄ pathway and Calvin cycle)
 
 - An alternative mode of carbon fixation to **minimise photorespiration**.
-- In hot, dry weather a C4 plant **partially closes** its stomata to conserve water. This lowers the CO₂ concentration in the leaves, but sugar is still made.
-- The C4 pathway forms a **4C** compound, **oxaloacetate**, as its first product (that is how C4 plants are named). It is also called the **Hatch-Slack pathway**.
-- C4 plants have **Kranz anatomy**: mesophyll cells are arranged loosely around **bundle-sheath cells**, and the bundle-sheath cells also have chloroplasts.
+- In hot, dry weather a C₄ plant **partially closes** its stomata to conserve water. This lowers the CO₂ concentration in the leaves, but sugar is still made.
+- The C₄ pathway forms a **4C** compound, **oxaloacetate**, as its first product (that is how C₄ plants are named). It is also called the **Hatch-Slack pathway**.
+- C₄ plants have **Kranz anatomy**: mesophyll cells are arranged loosely around **bundle-sheath cells**, and the bundle-sheath cells also have chloroplasts.
 
-<Figure src="/images/ch6/kranz-anatomy.jpg" caption="Kranz anatomy of a C4 leaf: mesophyll cells around the bundle-sheath cells, which surround the vein." />
+<Figure src="/images/ch6/kranz-anatomy.jpg" caption="Kranz anatomy of a C₄ leaf: mesophyll cells around the bundle-sheath cells, which surround the vein." />
 
 <Tabs>
 <Tab label="Mesophyll cell: 1st fixation">
@@ -506,7 +517,7 @@ Write "photosynthetic product **decreases**" (✔). "Photosynthetic product redu
 <Tab label="Back to the mesophyll">
 
 - Pyruvate (3C) is transported back to the mesophyll cell via plasmodesmata.
-- Pyruvate is **phosphorylated by ATP** to regenerate **PEP**, ready for the next C4 pathway.
+- Pyruvate is **phosphorylated by ATP** to regenerate **PEP**, ready for the next C₄ pathway.
 
 </Tab>
 </Tabs>
@@ -515,12 +526,12 @@ Write "photosynthetic product **decreases**" (✔). "Photosynthetic product redu
 |---|---|---|
 | Catalyses | fixation of CO₂ with PEP to produce oxaloacetate | fixation of CO₂ with RuBP to produce 3-phosphoglycerate |
 | Affinity | **higher affinity for CO₂** even when CO₂ is low; **no affinity for O₂** | low affinity for CO₂ when CO₂ is low; binds O₂ when CO₂ is low |
-| Found in (C4 plants) | mesophyll cells | bundle-sheath cells |
-| Role | first carbon fixation (C4 pathway) | second carbon fixation (Calvin cycle) |
+| Found in (C₄ plants) | mesophyll cells | bundle-sheath cells |
+| Role | first carbon fixation (C₄ pathway) | second carbon fixation (Calvin cycle) |
 
 <StickyNote>
 
-The C4 pathway is called the **Hatch-Slack pathway** after Marshall Hatch and Roger Slack, who worked it out in **sugarcane** in the 1960s.
+The C₄ pathway is called the **Hatch-Slack pathway** after Marshall Hatch and Roger Slack, who worked it out in **sugarcane** in the 1960s.
 
 </StickyNote>
 
@@ -550,19 +561,24 @@ The C4 pathway is called the **Hatch-Slack pathway** after Marshall Hatch and Ro
 </Tab>
 </Tabs>
 
-::: tip Remember: C4 = space, CAM = time
-**C4:** two **places** (mesophyll, then bundle sheath). **CAM:** two **times** (night, then day), in one place (mesophyll).
+::: tip Remember: C₄ = space, CAM = time
+**C₄:** two **places** (mesophyll, then bundle sheath). **CAM:** two **times** (night, then day), in one place (mesophyll).
 :::
+
+
+
+### Comparing C₃, C₄ and CAM plants
 
 <StickyNote>
 
-CAM is named after the **Crassulaceae**, the stonecrop family of succulents, where this night-time trick was first studied.
+**Why the names?**
+- **C₃** plants: the first stable product of carbon fixation, **3-phosphoglycerate**, has **3 carbons**.
+- **C₄** plants: their first product, **oxaloacetate**, has **4 carbons**.
+- **CAM** (**C**rassulacean **A**cid **M**etabolism) is named after the **Crassulaceae**, the stonecrop family of succulents where it was first studied. The "acid" is the **malic acid** (malate) that builds up in the vacuole overnight; leaves of these plants actually taste **sour in the morning** and less sour by evening.
 
 </StickyNote>
 
-### Comparing C3, C4 and CAM plants
-
-| | C3 plants | C4 plants | CAM plants |
+| | C₃ plants | C₄ plants | CAM plants |
 |---|---|---|---|
 | CO₂ fixation | once, in mesophyll cells | twice: 1st in mesophyll, 2nd in bundle-sheath cells (**spatial separation**) | twice: 1st at night, 2nd during the day, both in mesophyll cells (**temporal separation**) |
 | CO₂ acceptor | RuBP | mesophyll: PEP; bundle sheath: RuBP | night: PEP; day: RuBP |
@@ -571,7 +587,7 @@ CAM is named after the **Crassulaceae**, the stonecrop family of succulents, whe
 | Bundle-sheath cells | non-photosynthetic / no chloroplast | photosynthetic / possess chloroplast | non-photosynthetic / no chloroplast |
 | Rate of photorespiration | high | low / minimised | low / minimised |
 | Leaf anatomy | Kranz anatomy absent | Kranz anatomy present | Kranz anatomy absent |
-| Metabolism | Calvin cycle only | C4 pathway and Calvin cycle | CAM pathway and Calvin cycle |
+| Metabolism | Calvin cycle only | C₄ pathway and Calvin cycle | CAM pathway and Calvin cycle |
 | Stomata | open during the day | partially close during the day | open at night, close during the day |
 
 ### Quick check
@@ -580,11 +596,11 @@ CAM is named after the **Crassulaceae**, the stonecrop family of succulents, whe
 
 <Quiz question="Why is PEP carboxylase better than rubisco on a hot, dry day?" :options="['It works only at night', 'It has a higher affinity for CO₂ even at low CO₂, and no affinity for O₂', 'It produces G3P directly', 'It splits water']" :answer="1" explain="PEP carboxylase binds CO₂ even when CO₂ is very low and does not bind O₂, so it does not cause photorespiration." />
 
-<Quiz question="In a C4 plant, where does the Calvin cycle take place?" :options="['Mesophyll cells', 'Bundle-sheath cells', 'Guard cells', 'Vacuole']" :answer="1" explain="Malate releases CO₂ in the bundle-sheath cells, where rubisco fixes it in the Calvin cycle (second carbon fixation)." />
+<Quiz question="In a C₄ plant, where does the Calvin cycle take place?" :options="['Mesophyll cells', 'Bundle-sheath cells', 'Guard cells', 'Vacuole']" :answer="1" explain="Malate releases CO₂ in the bundle-sheath cells, where rubisco fixes it in the Calvin cycle (second carbon fixation)." />
 
 <Quiz question="Why do CAM plants store malate in the vacuole at night?" :options="['To release O₂', 'To prevent a pH change in the chloroplast', 'To make ATP', 'To open the stomata']" :answer="1" explain="Malate is moved from the chloroplast into the vacuole to prevent a pH change in the chloroplast until daytime." />
 
-<Quiz question="Which pair is correct?" :options="['C4: temporal separation; CAM: spatial separation', 'C4: spatial separation; CAM: temporal separation', 'C3: Kranz anatomy present', 'CAM: stomata open during the day']" :answer="1" explain="C4 plants separate the two fixations between cell types (space); CAM plants separate them between night and day (time)." />
+<Quiz question="Which pair is correct?" :options="['C₄: temporal separation; CAM: spatial separation', 'C₄: spatial separation; CAM: temporal separation', 'C₃: Kranz anatomy present', 'CAM: stomata open during the day']" :answer="1" explain="C₄ plants separate the two fixations between cell types (space); CAM plants separate them between night and day (time)." />
 
 </Topic>
 <Topic color="green">
@@ -604,8 +620,8 @@ Click a card to flip it; use the arrows to move on.
   { front: 'Calvin cycle phases', back: '1 Carbon fixation (rubisco), 2 Reduction (ATP, NADPH), 3 Regeneration of RuBP (ATP).' },
   { front: 'Cost of 1 glucose', back: '6 CO₂, 18 ATP, 12 NADPH, 6 turns.' },
   { front: 'Photorespiration', back: 'Rubisco fixes O₂ instead of CO₂: phosphoglycolate (2C) + 3-phosphoglycerate; uses ATP, less sugar.' },
-  { front: 'C4 vs CAM', back: 'C4 (corn, sugarcane): spatial separation, mesophyll then bundle sheath. CAM (cactus, pineapple): temporal separation, night then day.' },
-  { front: 'First product: C3 vs C4/CAM', back: 'C3: 3-phosphoglycerate (3C). C4 and CAM: oxaloacetate (4C).' }
+  { front: 'C₄ vs CAM', back: 'C₄ (corn, sugarcane): spatial separation, mesophyll then bundle sheath. CAM (cactus, pineapple): temporal separation, night then day.' },
+  { front: 'First product: C₃ vs C₄/CAM', back: 'C₃: 3-phosphoglycerate (3C). C₄ and CAM: oxaloacetate (4C).' }
 ]" />
 
 </Topic>

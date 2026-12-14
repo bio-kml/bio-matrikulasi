@@ -34,7 +34,7 @@ Revision notes for each chapter. Tick off each learning outcome once you can ans
   </InfoCard>
   <InfoCard title="Photosynthesis" tag="Chapter 6" icon="sun" color="green" link="/revision/chapter-06">
 
-  Pigments, the light dependent reaction, the Calvin cycle, photorespiration and C4 / CAM plants.
+  Pigments, the light dependent reaction, the Calvin cycle, photorespiration and C₄ / CAM plants.
 
   </InfoCard>
   <InfoCard title="Gaseous Exchange" tag="Chapter 7" icon="heart-pulse" color="red" link="/revision/chapter-07">
